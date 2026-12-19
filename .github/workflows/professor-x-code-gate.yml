@@ -1,0 +1,44 @@
+name: Professor X Code Gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - uat
+      - "art**"
+      - "feature/**"
+      - "docs/**"
+      - "fix/**"
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Professor X Code Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Block env files
+        run: bash tests/block-env.sh
+
+      - name: Run governance tests
+        run: bash tests/run.sh
+
+      - name: Secret-pattern scan
+        run: bash tests/secret-scan.sh
+
+      - name: Policy lint
+        run: bash tests/policy-lint.sh
+        env:
+          REQUIRE_WORK_ITEM: BFC-ENG-POL-003
+
+      - name: Main approved-PR check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tests/main-approved-pr.sh
